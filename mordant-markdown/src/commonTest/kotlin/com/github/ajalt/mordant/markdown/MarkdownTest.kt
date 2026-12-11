@@ -54,6 +54,23 @@ class MarkdownTest {
         row(imgAlt),
     ) { it shouldNotBe TextStyle() }
 
+    @[Test JsName("unterminated_code_fence_renders_without_crashing")]
+    fun `unterminated code fence renders without crashing`() = doTest(
+        "```",
+        """
+        |╭╮
+        |╰╯
+        """.trimMargin(),
+        width = 24,
+    )
+
+    @[Test JsName("unterminated_inline_emphasis_renders_without_crashing")]
+    fun `unterminated inline emphasis renders without crashing`() = doTest(
+        "**bold** _italic_ ~~strike~",
+        "${bold("bold")} ${italic("italic")} ~",
+        width = 24,
+    )
+
     @Test
     fun tilde() = doTest("~", "~")
 

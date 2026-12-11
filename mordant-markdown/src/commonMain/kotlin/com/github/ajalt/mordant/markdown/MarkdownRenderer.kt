@@ -101,7 +101,10 @@ internal class MarkdownRenderer(
                 val end =
                     node.children.indexOfLast { it.type == MarkdownTokenTypes.CODE_FENCE_CONTENT }
                 val dropLast = if (end < 0) 0 else node.children.lastIndex - end
-                val inner = innerInlines(node, drop = start, dropLast = dropLast)
+                // An unterminated fence (e.g. a lone ```` ``` ````) has no CODE_FENCE_CONTENT, so
+                // `start` is -1; treat it as an empty code block rather than passing a negative
+                // index to `innerInlines`.
+                val inner = if (start < 0) "" else innerInlines(node, drop = start, dropLast = dropLast)
                 val content = Text(
                     theme.style("markdown.code.block")(inner),
                     whitespace = Whitespace.PRE_WRAP
@@ -328,7 +331,14 @@ internal class MarkdownRenderer(
         input.substring(startOffset + drop, endOffset - drop)
 
     private fun innerInlines(node: ASTNode, drop: Int = 0, dropLast: Int = drop): String {
-        return node.children.subList(drop, node.children.size - dropLast)
+        // Incomplete inline markdown (e.g. an unterminated `~~strike~`) can produce a node with
+        // fewer delimiter tokens than the caller expects to drop, which would otherwise make
+        // `subList` throw on a negative or inverted range. Clamp the bounds so such fragments
+        // render as best we can instead of crashing. Well-formed input is unaffected.
+        val size = node.children.size
+        val from = drop.coerceIn(0, size)
+        val to = (size - dropLast).coerceIn(from, size)
+        return node.children.subList(from, to)
             .joinToString("") { parseInlines(it) }
     }
 
