@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+### Fixed
+- Fixed `TerminalInfo.supportsAnsiCursor` holding the opposite of its documented meaning. [(#304)](https://github.com/ajalt/mordant/issues/304)
+
 ## 3.1.1
 ### Fixed
 - Fixed progress bar animations leaving a stale frame when a task completes during a refresh. [(#302)](https://github.com/ajalt/mordant/issues/302)
