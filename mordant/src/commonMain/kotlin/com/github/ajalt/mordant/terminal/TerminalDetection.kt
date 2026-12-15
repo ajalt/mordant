@@ -39,7 +39,7 @@ object TerminalDetection {
             ansiHyperLinks = ansiHyperLinks,
             outputInteractive = outputInteractive,
             inputInteractive = inputInteractive,
-            supportsAnsiCursor = ij
+            supportsAnsiCursor = !ij
         )
     }
 

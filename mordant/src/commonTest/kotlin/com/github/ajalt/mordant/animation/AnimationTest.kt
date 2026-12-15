@@ -27,16 +27,17 @@ class AnimationTest {
     }
 
     @Test
-    fun crClearsLine() {
-        val rec = TerminalRecorder(width = 24, supportsAnsiCursor = true)
+    fun noAnsiCursor() {
+        val rec = TerminalRecorder(width = 24, supportsAnsiCursor = false)
         val t = Terminal(terminalInterface = rec)
-        val a = t.textAnimation<Int> { "$it" }
-        a.update(1)
-        rec.normalizedOutput() shouldBe "1"
-        a.update(2)
-        rec.normalizedOutput() shouldBe "1\r2"
+        val a = t.textAnimation<String> { it }
+        a.update("1\n2")
+        rec.normalizedOutput() shouldBe "1\n2"
+        rec.clearOutput()
+        a.update("3\n4")
+        rec.normalizedOutput() shouldBe "\r3\n4"
         a.stop()
-        rec.normalizedOutput() shouldBe "1\r2\n"
+        rec.normalizedOutput() shouldBe "\r3\n4\n"
     }
 
     @[Test JsName("cursor_visibility_during_animation")]
