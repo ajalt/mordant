@@ -141,15 +141,15 @@ fun ProgressLayoutScope<*>.completed(
     verticalAlign = verticalAlign,
 ) {
     val complete = completed.toDouble()
-    val total = total?.toDouble()
+    val total = if (includeTotal) total?.toDouble() else null
     val (nums, unit) = formatMultipleWithSiSuffixes(precision, true, complete, total ?: 0.0)
 
     val formattedTotal = when {
-        includeTotal && total != null && total >= 0 -> "/${nums[1]}$unit"
-        includeTotal && (total == null || total < 0) -> "/---.-"
-        else -> ""
+        !includeTotal -> ""
+        total == null || total < 0 -> "/---.-"
+        else -> "/${nums[1]}"
     }
-    Text(style(nums[0] + formattedTotal + suffix), whitespace = Whitespace.PRE)
+    Text(style(nums[0] + formattedTotal + unit + suffix), whitespace = Whitespace.PRE)
 }
 
 /**
