@@ -2,7 +2,7 @@ package com.github.ajalt.mordant.internal
 
 import kotlin.math.pow
 
-private const val SI_PREFIXES = "KMGTEPZY"
+private const val SI_PREFIXES = "KMGTPEZY"
 
 /**
  * Return a list of all numbers in [nums] formatted as a string, and the unit they were reduced with.
@@ -17,7 +17,7 @@ internal fun formatMultipleWithSiSuffixes(
 ): Pair<List<String>, String> {
     require(precision >= 0) { "precision must be >= 0" }
     val largest = nums.max()
-    var divisor = 1
+    var divisor = 1.0
     var prefix = ""
     for (s in SI_PREFIXES) {
         if (largest / divisor < 1000) break
@@ -31,8 +31,8 @@ internal fun formatMultipleWithSiSuffixes(
         val i = n.toInt()
         val d = ((n - i) * exp).toInt()
         when {
-            truncateDecimals && (precision == 0 || divisor == 1 && d == 0) -> i.toString()
-            else -> "$i.${d.toString().padEnd(precision, '0')}"
+            truncateDecimals && (precision == 0 || divisor == 1.0 && d == 0) -> i.toString()
+            else -> "$i.${d.toString().padStart(precision, '0')}"
         }
     }
     return formatted to prefix
