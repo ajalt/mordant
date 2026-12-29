@@ -266,6 +266,13 @@ class ProgressLayoutTest : RenderingTest() {
         checkRender(layout.build(null, 0, start), expected, trimMargin = false)
     }
 
+    @[Test JsName("completed_without_total")]
+    fun `completed without total`() {
+        val layout = progressBarLayout { completed(includeTotal = false, suffix = "B") }
+        checkRender(layout.build(1_000_000, 1500, start), "  1.5KB", trimMargin = false)
+        checkRender(layout.build(null, 1500, start), "  1.5KB", trimMargin = false)
+    }
+
     @[Test JsName("completed_decimal_format")]
     fun `completed decimal format`() = forAll(
         row(0, 0, null,/*      */" 0/---.-"),
@@ -281,9 +288,12 @@ class ProgressLayoutTest : RenderingTest() {
         row(1, 9e7, 1e8,/*     */" 90.0/100.0M"),
         row(1, 9e8, 1e9,/*     */"    0.9/1.0G"),
         row(1, 1e9 - 1, 1e9 - 1, "999.9/999.9M"),
+        row(1, 5e11, 1e12, "    0.5/1.0T"),
+        row(1, 5e14, 1e15, "    0.5/1.0P"),
+        row(1, 5e17, 1e18, "    0.5/1.0E"),
         row(2, 1e1, 1e2,/*     */"        10/100"),
         row(2, 1e2, 1e3,/*     */"    0.10/1.00K"),
-        row(2, 1e2, 1e3,/*     */"    0.10/1.00K"),
+        row(2, 50, 1e3,/*      */"    0.05/1.00K"),
         row(2, 1e9 - 1, 1e9 - 1, "999.99/999.99M"),
     ) { precision, completed, total, expected ->
         val layout = progressBarLayout { completed(precision = precision) }
