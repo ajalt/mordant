@@ -123,6 +123,12 @@ class TextTest : RenderingTest() {
         (green on gray)("text")
     )
 
+    @[Test JsName("nested_style_at_start")]
+    fun `nested style at start`() = checkRender(
+        Text(cyan("${red("Unless")} it's the first char")),
+        "${CSI}31mUnless${CSI}36m it's the first char${CSI}39m"
+    )
+
 
     @[Test JsName("ansi_bold_and_dim")]
     fun `ansi bold and dim`() = checkRender(
