@@ -39,13 +39,23 @@ internal fun TextStyle.invokeStyle(text: String): String {
     if (text.isEmpty()) return ""
     var openStyle = this
     var style = this
+    val matches = ANSI_RE.findAll(text).toList()
+    val leadingStyleIsPartial = matches.firstOrNull()?.let { first ->
+        if (first.range.first != 0) return@let false
+        var simulated = updateStyle(this, this, first.value)
+        matches.drop(1).any { match ->
+            if (match.range.last == text.lastIndex) return@any false
+            simulated = updateStyle(simulated, this, match.value)
+            makeTag(simulated, this).isEmpty() && makeTag(this, simulated).isEmpty()
+        }
+    } == true
     val inner = ANSI_RE.replace(text) { match ->
         // Remove any tags at the beginning or end of `text`, since we always make new ones
         if (match.range.last == text.lastIndex) return@replace ""
         val new = updateStyle(style, this, match.value)
         if (match.range.first == 0) {
-            openStyle = new + this // this style overrides existing style for the open tag
-            style = new + this
+            openStyle = if (leadingStyleIsPartial) new else new + this
+            style = openStyle
             return@replace ""
         }
         val tag = makeTag(style, new)
